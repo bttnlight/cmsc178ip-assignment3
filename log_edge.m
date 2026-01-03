@@ -35,7 +35,56 @@ threshK=max(1,-0.5*N+7.5); % multiply threshold by this factor
 %    magnitudes of G accross the zero crossing is > t
 
 % NOTE: remove the dummy code line below
-E = rand(size(I)) > 0.95; G=[]; % <-- remove
+% 1. Filter image using LoG
+G = conv2(I, F, 'same');
+
+% 2. Compute threshold
+t = 0.75 * mean(abs(G(:))) * threshK;
+
+% 3. Initialize edge image
+E = zeros(size(I));
+
+[rows, cols] = size(G);
+
+% 4. Zero-crossing detection
+for r = 2:rows-1
+    for c = 2:cols-1
+        
+        if G(r,c) > 0
+            
+            % Left
+            if G(r,c-1) < 0
+                if abs(G(r,c)) + abs(G(r,c-1)) > t
+                    E(r,c) = 1;
+                end
+            end
+            
+            % Right
+            if G(r,c+1) < 0
+                if abs(G(r,c)) + abs(G(r,c+1)) > t
+                    E(r,c) = 1;
+                end
+            end
+            
+            % Up
+            if G(r-1,c) < 0
+                if abs(G(r,c)) + abs(G(r-1,c)) > t
+                    E(r,c) = 1;
+                end
+            end
+            
+            % Down
+            if G(r+1,c) < 0
+                if abs(G(r,c)) + abs(G(r+1,c)) > t
+                    E(r,c) = 1;
+                end
+            end
+            
+        end
+        
+    end
+end
+
 
 %-----------change code above here --------------------------------
 
